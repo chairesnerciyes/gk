@@ -510,6 +510,39 @@
   body.ekran .denklem .t span{font-size:18px}
   body.ekran .dogrula-sonuc{font-size:24px}
   body.ekran .parmak,.ek-sonuc .dogrula .parmak{font-size:22px}
+  /* ─── Sürüm 2.17: geri bildirim formu ─── */
+  .gb-kart h2{margin-bottom:8px}
+  .gb-bolum{font-family:Oswald,Lato,sans-serif;font-weight:600;color:var(--mavi);font-size:19px;margin:22px 0 4px;padding-top:12px;border-top:2px solid var(--cizgi)}
+  .gb-soru{padding:12px 0;border-bottom:1px solid var(--cizgi)}
+  .gb-soru:last-of-type{border-bottom:none}
+  .gb-soru.eksik{background:#FDECEC;border-radius:10px;padding:12px 10px;margin:0 -10px}
+  .gb-s{font-weight:700;font-size:17.5px;line-height:1.35;margin-bottom:8px}
+  .gb-no{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--mavi);color:#fff;font-size:13.5px;margin-right:8px;vertical-align:1px}
+  .gb-z{color:var(--kirmizi);font-weight:700}
+  .gb-a{margin:-2px 0 8px}
+  .gb-hata{color:var(--kirmizi);font-size:14.5px;font-weight:700;margin-top:6px}
+  .gb-liste{display:grid;gap:6px}
+  .gb-sec{display:flex;align-items:center;gap:10px;border:1.5px solid var(--cizgi);border-radius:10px;padding:10px 12px;font-size:16.5px;cursor:pointer;background:#fff;margin:0;font-weight:400;color:var(--yazi)}
+  .gb-sec:has(input:checked){border-color:var(--mavi);background:#EEF0FA}
+  .gb-sec input[type=radio],.gb-sec input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--mavi)}
+  .gb-diger{flex-wrap:wrap}
+  .gb-diger .gb-diger-metin{flex:1 1 160px;min-width:0;padding:6px 10px;font-size:16px}
+  .gb-olcek{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .gb-olcek label{margin:0;cursor:pointer}
+  .gb-olcek input{position:absolute;opacity:0;width:1px;height:1px}
+  .gb-olcek span{display:block;text-align:center;border:1.5px solid var(--cizgi);border-radius:10px;padding:10px 0;font-weight:700;font-size:17px;background:#fff;color:var(--yazi)}
+  .gb-olcek input:checked+span{background:var(--mavi);border-color:var(--mavi);color:#fff}
+  .gb-olcek input:focus-visible+span{outline:3px solid var(--camgobegi);outline-offset:1px}
+  .gb-uclar{display:flex;justify-content:space-between;font-size:13.5px;color:var(--soluk);margin-top:4px}
+  .gb-uclar-ust{margin:0 0 6px}
+  .gb-satir{padding:8px 0}
+  .gb-satir+.gb-satir{border-top:1px dashed var(--cizgi)}
+  .gb-satir-ad{font-size:16px;margin-bottom:6px}
+  .gb-metin{font-size:17px}
+  .gb-divan-sayi{display:flex;gap:10px;margin:8px 0}
+  .gb-divan-sayi div{flex:1;background:#FAFBFE;border:1.5px solid var(--cizgi);border-radius:10px;padding:8px;text-align:center}
+  .gb-divan-sayi b{display:block;font-size:26px;font-family:Oswald,Lato,sans-serif}
+  .gb-divan-sayi span{font-size:13.5px;color:var(--soluk)}
 </style>
 </head>
 <body>
@@ -661,6 +694,7 @@
 
   var DURUM = null, saatFarki = 0;
   var GUNDEM = [], GUNDEM_SURUM = '', UYELER = [], UYE_SURUM = '', sonEtkilesim = 0;
+  var GB_SORULAR = null, GB_SORU_SURUM = '';
 
   // ───────── başlatma ─────────
   if (DIS && !DAGITIM) document.body.innerHTML = '<div class="kapsayici"><div class="kart"><p>Bu adres tek başına açılmaz. E-postanıza gelen kişisel linki ya da Divan Kurulunun paylaştığı giriş linkini kullanın.</p></div></div>';
@@ -721,6 +755,7 @@
         '<div id="sayfa-katilimci">' +
           '<div class="ksekme" id="ksekmeler"><button data-ks="kurul" class="secili">Kurul<span class="nokta gizli" id="ks-nokta"></span></button><button data-ks="gundem">Gündem</button><button data-ks="salon">Salon</button><button data-ks="dogrula">Doğrula</button><button data-ks="mesaj">Mesajlar<span class="nokta gizli" id="ks-mesaj-nokta"></span></button></div>' +
           '<div data-kss="kurul">' +
+          '<div id="gb-alan"></div>' +
           '<div id="aktif-oturum"></div>' +
           '<div id="akis-simdi"></div>' +
           '<div id="sots-alan"></div>' +
@@ -826,7 +861,7 @@
     if (DURDU || (yukleniyor && Date.now() - yuklemeBasi < 15000)) return;
     yukleniyor = true; yuklemeBasi = Date.now();
     var no = ++istekNo;
-    cagir('durumAl', K, { a: AKIS_SURUM, s: SALON_SURUM, d: DENETIM_SURUM, g: GUNDEM_SURUM, u: UYE_SURUM, c: CIHAZ }).then(function(d){
+    cagir('durumAl', K, { a: AKIS_SURUM, s: SALON_SURUM, d: DENETIM_SURUM, g: GUNDEM_SURUM, u: UYE_SURUM, c: CIHAZ, q: GB_SORU_SURUM }).then(function(d){
       yukleniyor = false;
       durumUygula(d, no);
     }).catch(function(){ yukleniyor = false; });
@@ -838,6 +873,7 @@
       if (d.hata){ $('uygulama').innerHTML = '<div class="kapsayici"><div class="kart"><p>' + esc(d.hata) + '</p></div></div>'; return; }
       // Gündem akışı ve salon listesi yalnızca değiştiğinde gelir; gelmediyse eldeki kullanılır.
       if (d.akis) { AKIS = d.akis; AKIS_SURUM = d.akisSurum; }
+      if (d.gbSorular) { GB_SORULAR = d.gbSorular; GB_SORU_SURUM = d.gbSurum; }
       if (d.salon) { SALON = d.salon; SALON_SURUM = d.salonSurum; }
       if (d.denetim) { DENETIM = d.denetim; DENETIM_SURUM = d.denetimSurum; }
       if (d.genel.gundem) { GUNDEM = d.genel.gundem; GUNDEM_SURUM = d.gundemSurum; } else d.genel.gundem = GUNDEM;
@@ -879,7 +915,7 @@
     var g = d.genel, ben = d.ben;
     $('gk-adi').textContent = g.gkAdi;
     benKartCiz(ben);
-    $('surum-yazi').textContent = 'Sürüm ' + (g.surum || 'eski') + (g.surum === '2.16' ? '' : ' (sayfa 2.16)') + (DIS ? ' · dış adres' : '');
+    $('surum-yazi').textContent = 'Sürüm ' + (g.surum || 'eski') + (g.surum === '2.17' ? '' : ' (sayfa 2.17)') + (DIS ? ' · dış adres' : '');
     var dh = (g.test ? '<div class="duyuru test-serit">TEST MODU · Bu kayıtlar gerçek değil, test bitince silinecek</div>' : '') + (g.duyuru ? '<div class="duyuru">📢 ' + esc(g.duyuru) + '</div>' : '');
     // Yalnızca değişince yeniden çizilir; yoksa her yenilemede giriş animasyonu baştan oynar ve şerit titrer.
     if ($('duyuru').getAttribute('data-h') !== dh) { $('duyuru').setAttribute('data-h', dh); $('duyuru').innerHTML = dh; }
@@ -897,6 +933,7 @@
     if (oyBekliyor && aktifKSekme !== 'kurul' && !oyUyarildi) { oyUyarildi = true; bildir('🗳 Oylama açıldı. Oy vermek için Kurul sekmesine dönün.'); }
     if (!oyBekliyor) oyUyarildi = false;
     sotsKatilimciCiz(g, ben);
+    gbCiz(d);
     ekranSoruCiz(g);
     kutuKatilimciCiz(g, ben);
     if (gizlilikAnahtari !== g.kodIzi + '|' + g.kimlik) { gizlilikAnahtari = g.kodIzi + '|' + g.kimlik; $('gizlilik-kart').innerHTML = gizlilikHtml(g.kodIzi, g.kimlik); }
@@ -1172,6 +1209,128 @@
 
   // ── State of the Section: konu önerisi ve şu anki başlık ──
   var sotsAnahtari = null;
+  // ── Geri bildirim formu (Sürüm 2.17): Genel Kuruldan sonra katılanlar bir kez, isimsiz doldurur ──
+  // Form yalnızca durumu değişince yeniden çizilir; yazılanlar her yenilemede silinmesin, bu cihazda taslak olarak da saklanır.
+  function gbTaslak(){ try { return JSON.parse(localStorage.getItem('gk_gb_' + LINK) || '{}'); } catch (e) { return {}; } }
+  function gbTaslakYaz(c){ try { localStorage.setItem('gk_gb_' + LINK, JSON.stringify(c)); } catch (e) {} }
+  function gbTaslakSil(){ try { localStorage.removeItem('gk_gb_' + LINK); } catch (e) {} }
+  function gbGizli(q){ return GB_DIVAN && !!q.dh; }
+  function gbSatirGizli(q, i){ return GB_DIVAN && (q.rdh || []).indexOf(i) >= 0; }
+  var GB_DIVAN = false;
+  function gbSoruHtml(q, no, t){
+    var yid = 'gbq-' + q.id, v = t[q.id];
+    var h = '<div class="gb-soru" id="' + yid + '" data-gb="' + esc(q.id) + '"><div class="gb-s"><span class="gb-no">' + no + '</span>' + esc(q.s) + (q.z ? ' <span class="gb-z" title="Zorunlu">*</span>' : '') + '</div>';
+    if (q.a) h += '<div class="bilgi gb-a">' + esc(q.a) + '</div>';
+    if (q.t === 'tek') {
+      var dig = v && typeof v === 'object' ? v.diger : null;
+      h += '<div class="gb-liste">' + q.o.map(function(o){
+        return '<label class="gb-sec"><input type="radio" name="' + yid + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+      }).join('') + (q.diger ? '<label class="gb-sec gb-diger"><input type="radio" name="' + yid + '" value="__diger"' + (dig != null ? ' checked' : '') + '><span>Diğer:</span><input class="gb-diger-metin" maxlength="200" placeholder="Kısaca yaz" value="' + esc(dig || '') + '"></label>' : '') + '</div>';
+    } else if (q.t === 'olcek') {
+      h += gbOlcekHtml(yid, v, q.u);
+    } else if (q.t === 'tablo') {
+      var l = Array.isArray(v) ? v : [];
+      h += '<div class="gb-uclar gb-uclar-ust"><span>1 = ' + esc(q.u[0]) + '</span><span>5 = ' + esc(q.u[1]) + '</span></div>' +
+        q.r.map(function(r, i){ if (gbSatirGizli(q, i)) return ''; return '<div class="gb-satir" data-i="' + i + '"><div class="gb-satir-ad">' + esc(r) + '</div>' + gbOlcekHtml(yid + '-' + i, l[i], null) + '</div>'; }).join('');
+    } else if (q.t === 'coklu') {
+      var s = Array.isArray(v) ? v : [];
+      h += '<div class="gb-liste">' + q.o.map(function(o){
+        return '<label class="gb-sec"><input type="checkbox" value="' + esc(o) + '"' + (s.indexOf(o) >= 0 ? ' checked' : '') + (o === q.yalniz ? ' data-yalniz="1"' : '') + '><span>' + esc(o) + '</span></label>';
+      }).join('') + '</div>';
+    } else {
+      var sinir = q.kisa ? 300 : 1000;
+      h += (q.kisa ? '<input class="gb-metin" maxlength="' + sinir + '" value="' + esc(v || '') + '" placeholder="Yanıtın…">' : '<textarea class="gb-metin" rows="4" maxlength="' + sinir + '" placeholder="Yanıtın…">' + esc(v || '') + '</textarea>') +
+        '<div class="sayac"><span class="gb-say">' + String(v || '').length + '</span>/' + sinir + '</div>';
+    }
+    return h + '<div class="gb-hata gizli">Bu soruyu yanıtla.</div></div>';
+  }
+  function gbOlcekHtml(ad, v, uclar){
+    return '<div class="gb-olcek">' + [1, 2, 3, 4, 5].map(function(n){
+      return '<label><input type="radio" name="' + ad + '" value="' + n + '"' + (Number(v) === n ? ' checked' : '') + '><span>' + n + '</span></label>';
+    }).join('') + '</div>' + (uclar ? '<div class="gb-uclar"><span>' + esc(uclar[0]) + '</span><span>' + esc(uclar[1]) + '</span></div>' : '');
+  }
+  /** Formdaki yanıtları toplar. eksikler: yanıtlanmamış zorunlu soruların kimlikleri. */
+  function gbTopla(){
+    var c = {}, eksik = [];
+    (GB_SORULAR || []).forEach(function(q){
+      if (!q.id || gbGizli(q)) return;
+      var el = $('gbq-' + q.id); if (!el) return;
+      if (q.t === 'tek') {
+        var s = el.querySelector('input[type=radio]:checked');
+        if (s && s.value === '__diger') { var m = el.querySelector('.gb-diger-metin').value.trim(); c[q.id] = { diger: m }; if (!m && q.z) eksik.push(q.id); }
+        else { c[q.id] = s ? s.value : ''; if (!s && q.z) eksik.push(q.id); }
+      } else if (q.t === 'olcek') {
+        var o = el.querySelector('input:checked'); c[q.id] = o ? Number(o.value) : ''; if (!o && q.z) eksik.push(q.id);
+      } else if (q.t === 'tablo') {
+        c[q.id] = q.r.map(function(r, i){ var x = el.querySelector('.gb-satir[data-i="' + i + '"] input:checked'); return x ? Number(x.value) : ''; });
+        if (q.z && c[q.id].some(function(x, i){ return x === '' && !gbSatirGizli(q, i); })) eksik.push(q.id);
+      } else if (q.t === 'coklu') {
+        c[q.id] = Array.prototype.map.call(el.querySelectorAll('input:checked'), function(x){ return x.value; }); if (!c[q.id].length && q.z) eksik.push(q.id);
+      } else {
+        c[q.id] = el.querySelector('.gb-metin').value; if (c[q.id].trim().length < 2 && q.z) eksik.push(q.id);
+      }
+    });
+    return { cevap: c, eksik: eksik };
+  }
+  var GB_ONIZLEME = false;
+  function gbCiz(d){
+    var el = $('gb-alan'), gb = (d.ben && d.ben.gb) || {}, oniz = GB_ONIZLEME && !!d.divan;
+    var formVar = !!GB_SORULAR && ((gb.acik && gb.uygun && !gb.doldurdu) || oniz);
+    var imza = [formVar ? 'form' : gb.acik && gb.uygun && gb.doldurdu ? 'tamam' : 'yok', oniz, GB_SORU_SURUM, !!gb.divan].join('|');
+    if (el.getAttribute('data-imza') === imza) return;
+    el.setAttribute('data-imza', imza);
+    if (!formVar) {
+      el.innerHTML = gb.acik && gb.uygun && gb.doldurdu ? '<div class="kart gb-kart"><h2>Geri bildirim</h2><div class="basari">✓ Geri bildiriminiz alındı. Teşekkürler!</div></div>' : '';
+      return;
+    }
+    var t = oniz ? {} : gbTaslak(), no = 0;
+    GB_DIVAN = !!gb.divan && !oniz;
+    // Görünen sorular: Divan üyesine platform ve Divan soruları gösterilmez; altında soru kalmayan bölüm başlığı da çıkmaz.
+    var gorunen = GB_SORULAR.filter(function(q, i){
+      if (q.id) return !gbGizli(q);
+      for (var j = i + 1; j < GB_SORULAR.length && GB_SORULAR[j].id; j++) if (!gbGizli(GB_SORULAR[j])) return true;
+      return false;
+    });
+    el.innerHTML = '<div class="kart gb-kart">' + (oniz ? '<div class="duyuru test-serit" style="margin:0 0 12px">ÖNİZLEME · Katılımcıların gördüğü form. Gönder’e basınca hiçbir şey kaydedilmez.</div>' : '') +
+      '<h2>Geri bildirim formu</h2>' +
+      '<p style="margin:0 0 8px">Genel Kurula katıldığın için teşekkürler! Bir sonrakini daha iyi yapabilmek için 5 dakikanı istiyoruz.</p>' +
+      '<p class="bilgi" style="margin:0 0 4px">🔒 Formu bir kez doldurabilirsin. Kimin doldurduğu ile ne yazdığı ayrı tutulur ve birbirine bağlanmaz; yanıtlar form kapanınca karışık sırayla, isimsiz olarak tabloya yazılır. Divan Kurulu yalnızca kaç kişinin doldurduğunu görür.</p>' +
+      (GB_DIVAN ? '<p class="bilgi" style="margin:0 0 4px">Divan Kurulu üyesi olduğun için platformla ve Divan’ın yönetimiyle ilgili sorular sana gösterilmiyor.</p>' : '') +
+      '<p class="bilgi" style="margin:0"><span class="gb-z">*</span> Zorunlu soru</p>' +
+      gorunen.map(function(q){ return q.id ? gbSoruHtml(q, ++no, t) : '<h3 class="gb-bolum">' + esc(q.b) + '</h3>'; }).join('') +
+      '<button class="btn-ana" id="gb-gonder" style="width:100%;margin-top:16px">' + (oniz ? 'Gönder (önizleme: kaydedilmez)' : 'Gönder') + '</button>' +
+      (oniz ? '<button class="btn-ikincil" id="gb-oniz-kapat" style="width:100%;margin-top:8px">Önizlemeyi kapat</button>' : '') + '</div>';
+    var kaydet = function(){ if (!oniz) gbTaslakYaz(gbTopla().cevap); };
+    el.querySelector('.gb-kart').addEventListener('change', function(e){
+      var x = e.target;
+      // "Hiçbiri" seçilince diğerleri, başka biri seçilince "Hiçbiri" kalkar.
+      if (x.type === 'checkbox' && x.checked) Array.prototype.forEach.call(x.closest('.gb-liste').querySelectorAll('input[type=checkbox]'), function(y){ if (y !== x && (x.getAttribute('data-yalniz') || y.getAttribute('data-yalniz'))) y.checked = false; });
+      var s = x.closest('.gb-soru'); if (s) { s.classList.remove('eksik'); s.querySelector('.gb-hata').classList.add('gizli'); }
+      kaydet();
+    });
+    el.querySelector('.gb-kart').addEventListener('input', function(e){
+      var x = e.target;
+      if (x.classList.contains('gb-metin')) x.parentNode.querySelector('.gb-say').textContent = x.value.length;
+      if (x.classList.contains('gb-diger-metin')) { var r = x.parentNode.querySelector('input[type=radio]'); if (x.value && !r.checked) r.checked = true; }
+      var s = x.closest('.gb-soru'); if (s) { s.classList.remove('eksik'); s.querySelector('.gb-hata').classList.add('gizli'); }
+      kaydet();
+    });
+    if ($('gb-oniz-kapat')) $('gb-oniz-kapat').onclick = function(){ GB_ONIZLEME = false; gbCiz(DURUM); };
+    $('gb-gonder').onclick = function(){
+      var r = gbTopla();
+      Array.prototype.forEach.call(el.querySelectorAll('.gb-soru'), function(s){ var e = r.eksik.indexOf(s.getAttribute('data-gb')) >= 0; s.classList.toggle('eksik', e); s.querySelector('.gb-hata').classList.toggle('gizli', !e); });
+      if (r.eksik.length) {
+        var ilk = $('gbq-' + r.eksik[0]); if (ilk && ilk.scrollIntoView) ilk.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return bildir(r.eksik.length === 1 ? 'Bir zorunlu soru yanıtlanmadı.' : r.eksik.length + ' zorunlu soru yanıtlanmadı.', true);
+      }
+      if (oniz) return bildir('Önizleme: form eksiksiz, gönderilseydi kaydedilecekti. Hiçbir şey kaydedilmedi.');
+      onayla('Geri bildirim gönderilsin mi?', 'Gönderdikten sonra yanıtlarını değiştiremezsin. Yanıtların isimsiz kaydedilir.', 'Gönder').then(function(ok){
+        if (!ok) return;
+        islem('geriBildirimGonder', [K, r.cevap]).then(function(){ gbTaslakSil(); var k = el.querySelector('.gb-kart'); if (k && k.scrollIntoView) k.scrollIntoView({ block: 'start' }); }).catch(function(){});
+      });
+    };
+  }
+
   function sotsKatilimciCiz(g, ben){
     var d = g.sots || {}, h = '';
     var j = JSON.stringify([d, ben.oneriSayisi]);
@@ -1720,6 +1879,7 @@
           '<li>Toplantı bitince Diğer > “Google Doc tutanak oluştur”. Taslağı okuyun, düzeltin, Divan Başkanıyla imzalayın (m.45/11), 7 gün içinde YK’ya teslim edin (m.45/7).</li></ul></div>' +
       '</div>' +
       '<div data-sayfa="diger">' +
+        '<div class="kart" id="d-gb-kart"><h2>Geri bildirim formu</h2><p class="bilgi" style="margin-top:0">Genel Kuruldan sonra açın: yoklamaya en az bir kez girmiş herkes kişisel linkiyle formu bir kez doldurabilir. Divan Kurulu üyelerine platform ve Divan’la ilgili sorular sorulmaz. Kimin doldurduğu ile yanıtlar ayrı tutulur; yanıtlar formu kapatınca (ya da en az 5 tane birikince “Tabloya aktar” ile) karışık sırayla “Geri Bildirim” sayfasına yazılır.</p><div id="d-gb"></div></div>' +
         '<div class="kart"><h2>Duyuru</h2><input id="d-duyuru" placeholder="Örn. 15 dakika ara veriyoruz"><div class="satir" style="margin-top:8px"><button class="btn-ikincil" id="d-duyuru-kaldir">Kaldır</button><button class="btn-ana" id="d-duyuru-yayinla">Yayınla</button></div></div>' +
         '<div class="kart"><h2>Sunum ekranı</h2><p class="bilgi" style="margin-top:0">Projeksiyondaki bilgisayarda açın. Yoklama sayısını, oylamaları, sonuçları ve söz sırasını gösterir.</p><input id="d-ekran-link" readonly><button class="btn-ikincil" id="d-tema" style="width:100%;margin-top:8px"></button><p class="bilgi">Salonun ışığına göre hangisi daha iyi okunuyorsa onu seçin; ekran birkaç saniyede değişir.</p><label>Kenar payı (projeksiyon kenarları kesiyorsa)</label><select class="d-ayar" data-ayar="ekran_kenar"><option value="YOK">Yok: ekranın tamamı görünüyor</option><option value="NORMAL">Normal: içerik kenarlardan biraz içeri alınır</option><option value="GENİŞ">Geniş: kenarlar çok kesiliyorsa</option></select><label>Sağ panel (salon sayısı, söz ve soru sırası)</label><select class="d-ayar" data-ayar="ekran_yan"><option value="AÇIK">Açık: sağda görünür</option><option value="GİZLİ">Gizli: sağa çekilir, ekranın tamamı içeriğe kalır</option></select><p class="bilgi">Panel gizliyken yoklama kodu ekranın üstünde küçük bir kutuda görünür. Projeksiyondaki bilgisayardan da açıp kapatabilirsiniz: S tuşu ya da ekranın sağ kenarındaki ok.</p><p class="bilgi" style="margin-bottom:0">Tam ekran için projeksiyondaki bilgisayarda F11 tuşuna basın ya da ekrana çift tıklayın; tam ekran değilken ekranın altında hatırlatma çıkar.</p></div>' +
         '<div class="kart"><h2>Ortak giriş linki</h2><p class="bilgi" style="margin-top:0">Herkese aynı linki atın. Kişi e-postasını yazar, katılımcı listesindeyse kişisel linki o adrese gider. Tek tek “Erişim ver”e basmanız gerekmez; adresi listede olmayan ya da e-postası gelmeyen için Yoklama sekmesindeki düğme yedek olarak durur.</p><input id="d-ortak-link" readonly><div class="kimlik-satir" id="d-kimlik"></div></div>' +
@@ -1856,7 +2016,7 @@
     });
     $('d-tutanak-doc').onclick = function(){
       var b = this; b.disabled = true; $('d-tutanak-link').textContent = 'Oluşturuluyor…';
-      cagir('divanIslem', K, 'tutanakBelgesi').then(function(url){
+      cagir('yap', 'divanIslem', [K, 'tutanakBelgesi']).then(function(y){ var url = y.r;
         $('d-tutanak-link').innerHTML = '✓ <a href="' + esc(url) + '" target="_blank">Tutanak belgesini aç</a>';
       }).catch(function(e){ $('d-tutanak-link').textContent = ''; bildir(hataMesaji(e), true); }).then(function(){ b.disabled = false; });
     };
@@ -1917,6 +2077,7 @@
     // Oturumlar
     if (degisti('akis', [AKIS_SURUM, g.aktifAkis, g.aktifGundem, g.akisBas])) divanAkisCiz(g);
     if (degisti('kutu', [dv.kutu, g.gossip, g.takdir])) divanKutuCiz(dv, g);
+    if (dv.gb && degisti('gb', dv.gb)) divanGbCiz(dv.gb);
     if (degisti('sots', [g.sots, dv.oneriler])) divanSotsCiz(dv, g);
     if (degisti('notlar', [g.gundem, dv.gundemNotlari])) notYukle(false);
     $('d-soz-liste').textContent = g.soz.listeKapali ? 'Söz listesini yeniden aç' : 'Söz listesini kapat';
@@ -2008,6 +2169,27 @@
     Array.prototype.forEach.call(document.querySelectorAll('#d-akis [data-akis-tamam]'), function(cb){
       cb.onchange = function(){ islem('divanIslem', [K, 'akisTamam', { sira: Number(cb.getAttribute('data-akis-tamam')), tamam: cb.checked }]).catch(function(){}); };
     });
+  }
+
+  function divanGbCiz(gb){
+    var h = '<div class="satir" style="align-items:center"><span class="rozet" style="flex:none">' + (gb.acik ? 'Açık' : 'Kapalı') + '</span>' +
+      '<button class="btn-kucuk ' + (gb.acik ? 'btn-kirmizi' : 'btn-ana') + '" id="d-gb-ac" style="flex:none;margin-left:auto">' + (gb.acik ? 'Formu kapat' : 'Formu aç') + '</button></div>' +
+      '<div class="gb-divan-sayi"><div><b>' + gb.doldu + ' / ' + gb.uygun + '</b><span>Genel Kurula katılanlardan dolduran</span></div><div><b>' + gb.bekleyen + '</b><span>Henüz tabloya yazılmamış yanıt</span></div></div>' +
+      '<div class="satir"><button class="btn-ikincil" id="d-gb-oniz">Formu önizle</button>' +
+      (gb.acik ? '<button class="btn-ikincil" id="d-gb-aktar"' + (gb.bekleyen >= gb.parti ? '' : ' disabled title="En az ' + gb.parti + ' yanıt birikince"') + '>Tabloya aktar</button>' : '') + '</div>' +
+      (gb.doldurmayan.length ? '<details style="margin-top:10px"><summary>Henüz doldurmayanlar (' + gb.doldurmayan.length + ')</summary><p class="bilgi" style="margin:6px 0">Hatırlatma için. Kimin ne yazdığı hiçbir yerde görünmez.</p><div>' + gb.doldurmayan.map(esc).join(', ') + '</div></details>' : '');
+    $('d-gb').innerHTML = h;
+    $('d-gb-ac').onclick = function(){
+      if (!gb.acik) return islem('divanIslem', [K, 'gbAc', { acik: true }]).catch(function(){});
+      onayla('Geri bildirim formu kapatılsın mı?', 'Katılımcılar artık dolduramaz. Biriken ' + gb.bekleyen + ' yanıt “Geri Bildirim” sayfasına karışık sırayla yazılır. İsterseniz sonra yeniden açabilirsiniz.', 'Formu kapat', true)
+        .then(function(ok){ if (ok) islem('divanIslem', [K, 'gbAc', { acik: false }]).catch(function(){}); });
+    };
+    $('d-gb-oniz').onclick = function(){
+      if (!GB_SORULAR) return bildir('Sorular yükleniyor, birkaç saniye sonra tekrar deneyin.', true);
+      GB_ONIZLEME = true; sekmeSec('katilimci'); kSekmeSec('kurul'); gbCiz(DURUM);
+      setTimeout(function(){ var k = $('gb-alan'); if (k && k.scrollIntoView) k.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 50);
+    };
+    if ($('d-gb-aktar')) $('d-gb-aktar').onclick = function(){ islem('divanIslem', [K, 'gbAktar', {}]).catch(function(){}); };
   }
 
   function divanSotsCiz(dv, g){
