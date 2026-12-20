@@ -1238,7 +1238,7 @@
         return '<label class="gb-sec"><input type="checkbox" value="' + esc(o) + '"' + (s.indexOf(o) >= 0 ? ' checked' : '') + (o === q.yalniz ? ' data-yalniz="1"' : '') + '><span>' + esc(o) + '</span></label>';
       }).join('') + '</div>';
     } else {
-      var sinir = q.kisa ? 300 : 1000;
+      var sinir = q.kisa ? 1000 : 1500;
       h += (q.kisa ? '<input class="gb-metin" maxlength="' + sinir + '" value="' + esc(v || '') + '" placeholder="Yanıtın…">' : '<textarea class="gb-metin" rows="4" maxlength="' + sinir + '" placeholder="Yanıtın…">' + esc(v || '') + '</textarea>') +
         '<div class="sayac"><span class="gb-say">' + String(v || '').length + '</span>/' + sinir + '</div>';
     }
